@@ -1,26 +1,27 @@
 # NestJS RabbitMQ Telegram Task
 
-## Запуск
+Для запуска проекта необходимо сначала склонировать репозиторий командой `git clone https://github.com/semenloginov/testzadanie.git`.
 
-1. Скопировать .env.example в .env внутри consumer-service.
-2. Указать TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID.
-3. Запустить проект:
+После этого нужно перейти в папку проекта командой `cd testzadanie`.
 
-```bash
-docker compose up --build
+Далее необходимо создать файл переменных окружения для `consumer-service` на основе примера командой `cp consumer-service/.env.example consumer-service/.env`.
 
-Проверьте отправку события:
+После этого нужно открыть файл `consumer-service/.env` и указать в нём данные Telegram-бота: `TELEGRAM_BOT_TOKEN` и `TELEGRAM_CHAT_ID`.
 
-```bash
-curl -X POST http://localhost:3000/events \
-  -H "Content-Type: application/json" \
-  -d '{"type":"test","message":"Проверка RabbitMQ + Telegram"}'
-```
+Остальные переменные можно оставить такими же, как в `.env.example`.
 
-RabbitMQ UI:
+После настройки переменных окружения проект запускается через Docker Compose командой `docker compose up --build`.
 
-```text
-http://localhost:15672
-login: guest
-password: guest
-```
+После успешного запуска будут доступны сервисы: `producer-service` на `http://localhost:3000`, `consumer-service` на `http://localhost:3001`, а также RabbitMQ Management на `http://localhost:15672`.
+
+Для входа в RabbitMQ Management используются логин `guest` и пароль `guest`.
+
+Для проверки работы проекта нужно отправить тестовый POST-запрос на `producer-service` командой `curl -X POST http://localhost:3000/events -H "Content-Type: application/json" -d '{"type":"test","message":"RabbitMQ Telegram test"}'`.
+
+Ожидаемый ответ — `true`.
+
+После этого `producer-service` принимает HTTP-запрос, отправляет событие в RabbitMQ, `consumer-service` получает сообщение из очереди и отправляет уведомление в Telegram.
+
+Для остановки проекта используется команда `docker compose down`.
+
+Проект реализует цепочку: HTTP request → Producer service → RabbitMQ → Consumer service → Telegram notification.
